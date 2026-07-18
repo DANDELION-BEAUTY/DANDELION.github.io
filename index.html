@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dandelion Beauty Center 2.0</title>
+<style>
+body{font-family:Arial;margin:0;background:#f8f4f6}
+header{background:#d96c9d;color:white;padding:15px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:5px;padding:10px;background:#fff}
+button{padding:10px;border:none;border-radius:6px;background:#d96c9d;color:#fff}
+section{display:none;padding:15px}
+.active{display:block}
+.card{background:#fff;padding:15px;border-radius:10px;margin-bottom:10px}
+input,select{width:100%;padding:8px;margin:5px 0}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:6px}
+</style>
+</head>
+<body>
+<header><h1>Dandelion Beauty Center 2.0</h1></header>
+
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('ventas')">Ventas</button>
+<button onclick="show('clientes')">Clientes</button>
+<button onclick="show('empleados')">Empleados</button>
+</nav>
+
+<section id="dashboard" class="active">
+<div class="card">
+<h3>Resumen</h3>
+<p id="ventasTotal">$0</p>
+<p id="clientesTotal">Clientes: 0</p>
+<p id="empleadosTotal">Empleados: 0</p>
+</div>
+</section>
+
+<section id="ventas">
+<div class="card">
+<h3>Nueva Venta</h3>
+<input id="fecha" type="date">
+<input id="cliente" placeholder="Cliente">
+<input id="servicio" placeholder="Servicio">
+<input id="valor" type="number" placeholder="Valor">
+<input id="comision" type="number" placeholder="Comisión %">
+<button onclick="guardarVenta()">Guardar</button>
+</div>
+<table id="tablaVentas">
+<tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Valor</th><th>Comisión</th></tr>
+</table>
+</section>
+
+<section id="clientes">
+<div class="card">
+<input id="nombreCliente" placeholder="Nombre cliente">
+<input id="telefonoCliente" placeholder="Teléfono">
+<button onclick="guardarCliente()">Guardar Cliente</button>
+</div>
+<ul id="listaClientes"></ul>
+</section>
+
+<section id="empleados">
+<div class="card">
+<input id="nombreEmpleado" placeholder="Nombre empleado">
+<input id="cargoEmpleado" placeholder="Cargo">
+<button onclick="guardarEmpleado()">Guardar Empleado</button>
+</div>
+<ul id="listaEmpleados"></ul>
+</section>
+
+<script>
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+let ventas=JSON.parse(localStorage.getItem('ventas')||'[]');
+let clientes=JSON.parse(localStorage.getItem('clientes')||'[]');
+let empleados=JSON.parse(localStorage.getItem('empleados')||'[]');
+
+function guardarVenta(){
+let v={
+fecha:fecha.value,
+cliente:cliente.value,
+servicio:servicio.value,
+valor:Number(valor.value),
+comision:Number(comision.value)
+};
+ventas.push(v);
+localStorage.setItem('ventas',JSON.stringify(ventas));
+render();
+}
+
+function guardarCliente(){
+clientes.push({nombre:nombreCliente.value,tel:telefonoCliente.value});
+localStorage.setItem('clientes',JSON.stringify(clientes));
+render();
+}
+
+function guardarEmpleado(){
+empleados.push({nombre:nombreEmpleado.value,cargo:cargoEmpleado.value});
+localStorage.setItem('empleados',JSON.stringify(empleados));
+render();
+}
+
+function render(){
+let tabla='<tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Valor</th><th>Comisión</th></tr>';
+let total=0;
+ventas.forEach(v=>{
+tabla+=`<tr><td>${v.fecha}</td><td>${v.cliente}</td><td>${v.servicio}</td><td>$${v.valor}</td><td>$${v.valor*v.comision/100}</td></tr>`;
+total+=v.valor;
+});
+tablaVentas.innerHTML=tabla;
+
+listaClientes.innerHTML=clientes.map(c=>`<li>${c.nombre} - ${c.tel}</li>`).join('');
+listaEmpleados.innerHTML=empleados.map(e=>`<li>${e.nombre} - ${e.cargo}</li>`).join('');
+
+ventasTotal.innerHTML='Ventas Totales: $'+total.toLocaleString();
+clientesTotal.innerHTML='Clientes: '+clientes.length;
+empleadosTotal.innerHTML='Empleados: '+empleados.length;
+}
+render();
+</script>
+</body>
+</html>
